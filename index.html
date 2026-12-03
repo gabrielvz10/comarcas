@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#1f3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Comarcas">
-<title>Comarcas do ES</title>
+<meta name="apple-mobile-web-app-title" content="Fóruns">
+<title>Fóruns do ES</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -73,13 +73,12 @@ mark { background: transparent; color: var(--accent); text-decoration: underline
 <body>
 <div class="wrap">
   <header>
-    <h1>Comarcas do ES</h1>
-    <p>Onde fica o fórum da audiência de custódia para cada comarca da prisão.</p>
+    <h1>Fóruns do ES</h1>
   </header>
 
   <div class="busca">
     <div class="campo">
-      <input id="q" type="search" placeholder="Digite a comarca (ex.: Linhares)" autocomplete="off" aria-label="Buscar comarca ou fórum">
+      <input id="q" type="search" placeholder="Digite o município (ex.: Linhares)" autocomplete="off" aria-label="Buscar município ou fórum">
       <button class="limpar" id="limpar" type="button" aria-label="Limpar busca" hidden>×</button>
     </div>
     <div class="chips" id="chips"></div>
@@ -126,8 +125,8 @@ function render() {
   $("limpar").hidden = !q;
   const lista = DADOS.filter((d) => (!filtroForum || d.forum === filtroForum) && (!q || sem(d.comarca).includes(q) || sem(d.forum).includes(q)));
   const box = $("lista"); box.replaceChildren();
-  $("info").textContent = lista.length === DADOS.length ? DADOS.length + " comarcas. Toque numa delas para copiar." : lista.length + (lista.length === 1 ? " comarca encontrada." : " comarcas encontradas.") + " Toque para copiar.";
-  if (!lista.length) { box.appendChild(el("div", "vazio", "Nenhuma comarca com esse nome. Confira a escrita ou limpe a busca.")); return; }
+  $("info").textContent = lista.length === DADOS.length ? DADOS.length + " municípios. Toque num deles para copiar." : lista.length + (lista.length === 1 ? " município encontrado." : " municípios encontrados.") + " Toque para copiar.";
+  if (!lista.length) { box.appendChild(el("div", "vazio", "Nenhum município com esse nome. Confira a escrita ou limpe a busca.")); return; }
   let letra = "";
   lista.forEach((d) => {
     const l = sem(d.comarca)[0].toUpperCase();
@@ -139,7 +138,7 @@ function render() {
     linha2.appendChild(f);
     b.append(nome, linha2);
     b.setAttribute("aria-label", d.comarca + ": audiência em " + d.forum + ". Toque para copiar.");
-    b.addEventListener("click", () => copiar("Comarca de " + d.comarca + ": audiência de custódia no Fórum de " + d.forum + "."));
+    b.addEventListener("click", () => copiar(d.comarca + ": audiência de custódia no Fórum de " + d.forum + "."));
     box.appendChild(b);
   });
 }
