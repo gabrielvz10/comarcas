@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Comarcas">
+<title>Comarcas do ES</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: big search on top, three fórum filters, then the A–Z list with letter dividers. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --ink: #18202b; --muted: #5c6878; --line: #dce2ea;
+  --accent: #1f3a5f; --accent-soft: #e3eaf4;
+  --c1: #2257a8; --c1-soft: #e2ebf8;   /* Cariacica */
+  --c2: #b3541e; --c2-soft: #fbeadf;   /* Colatina */
+  --c3: #1d7a4d; --c3-soft: #e2f3ea;   /* Cachoeiro de Itapemirim */
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #10141a; --surface: #19202a; --ink: #e6ebf2; --muted: #98a4b5; --line: #2a3441;
+    --accent: #9cc0f0; --accent-soft: #1e2d44;
+    --c1: #8fb6f2; --c1-soft: #1c2c45; --c2: #f2a676; --c2-soft: #3a2618; --c3: #6fd3a0; --c3-soft: #17332a; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.45;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[hidden] { display: none !important; }
+h1 { font-family: var(--f-display); margin: 0; font-size: 1.4rem; text-wrap: balance; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.busca { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 6px; display: flex; flex-direction: column; gap: 10px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+.campo { position: relative; }
+.campo input { font: inherit; font-size: 1.05rem; width: 100%; padding: 14px 44px 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.campo input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.limpar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 1.3rem; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font: inherit; font-size: 0.88rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip .n { font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip[aria-pressed="true"] .n { color: inherit; }
+.chip:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.info { font-size: 0.85rem; color: var(--muted); }
+
+.lista { display: flex; flex-direction: column; gap: 4px; }
+.letra { font-family: var(--f-display); font-weight: 700; color: var(--accent); font-size: 0.95rem; padding: 12px 4px 4px; }
+.item { width: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.item:hover { border-color: var(--accent); }
+.item .nome { font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+.linha2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 0.88rem; }
+.forum { font-size: 0.88rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; white-space: nowrap; text-align: center; }
+.f1 { background: var(--c1-soft); color: var(--c1); } .f2 { background: var(--c2-soft); color: var(--c2); } .f3 { background: var(--c3-soft); color: var(--c3); }
+mark { background: transparent; color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.vazio { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 24px 16px; text-align: center; color: var(--muted); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; z-index: 60; max-width: calc(100vw - 32px); }
+@media (max-width: 420px) { h1 { font-size: 1.25rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Comarcas do ES</h1>
+    <p>Onde fica o fórum da audiência de custódia para cada comarca da prisão.</p>
+  </header>
+
+  <div class="busca">
+    <div class="campo">
+      <input id="q" type="search" placeholder="Digite a comarca (ex.: Linhares)" autocomplete="off" aria-label="Buscar comarca ou fórum">
+      <button class="limpar" id="limpar" type="button" aria-label="Limpar busca" hidden>×</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="info" id="info"></div>
+  <div class="lista" id="lista"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// Each entry keeps comarca (column A) and its fórum (column B) together — never sorted separately.
+const DADOS = [{"comarca": "Afonso Cláudio", "forum": "Cariacica"}, {"comarca": "Alfredo Chaves", "forum": "Cariacica"}, {"comarca": "Alto Rio Novo", "forum": "Colatina"}, {"comarca": "Anchieta", "forum": "Cariacica"}, {"comarca": "Apiacá", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Aracruz e Ibiraçu", "forum": "Colatina"}, {"comarca": "Baixo Guandu", "forum": "Colatina"}, {"comarca": "Barra de São Francisco", "forum": "Colatina"}, {"comarca": "Bom Jesus do Norte", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Castelo", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Conceição da Barra", "forum": "Colatina"}, {"comarca": "Conceição do Castelo", "forum": "Cariacica"}, {"comarca": "Ecoporanga", "forum": "Colatina"}, {"comarca": "Guaçuí", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Guarapari", "forum": "Cariacica"}, {"comarca": "Ibatiba", "forum": "Cariacica"}, {"comarca": "Itaguaçu", "forum": "Cariacica"}, {"comarca": "Itapemirim e Marataízes", "forum": "Cariacica"}, {"comarca": "Itarana", "forum": "Cariacica"}, {"comarca": "Iúna", "forum": "Cariacica"}, {"comarca": "Jaguaré", "forum": "Colatina"}, {"comarca": "Linhares", "forum": "Colatina"}, {"comarca": "Mantenópolis", "forum": "Colatina"}, {"comarca": "Mimoso do Sul", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Montanha", "forum": "Colatina"}, {"comarca": "Mucurici", "forum": "Colatina"}, {"comarca": "Muniz Freire", "forum": "Cariacica"}, {"comarca": "Muqui", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Nova Venécia", "forum": "Colatina"}, {"comarca": "Pancas", "forum": "Colatina"}, {"comarca": "Pinheiros", "forum": "Colatina"}, {"comarca": "Piúma", "forum": "Cariacica"}, {"comarca": "Santa Maria de Jetibá", "forum": "Cariacica"}, {"comarca": "Santa Teresa", "forum": "Cariacica"}, {"comarca": "São Domingos do Norte", "forum": "Colatina"}, {"comarca": "São Gabriel da Palha", "forum": "Colatina"}, {"comarca": "São José do Calçado", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "São Mateus", "forum": "Colatina"}, {"comarca": "Serra", "forum": "Cariacica"}, {"comarca": "Vargem Alta", "forum": "Cachoeiro de Itapemirim"}, {"comarca": "Venda Nova do Imigrante", "forum": "Cariacica"}, {"comarca": "Viana", "forum": "Cariacica"}, {"comarca": "Vila Velha", "forum": "Cariacica"}, {"comarca": "Vitória", "forum": "Cariacica"}];
+const FORUNS = ["Cariacica", "Colatina", "Cachoeiro de Itapemirim"];
+const COR = { "Cariacica": "f1", "Colatina": "f2", "Cachoeiro de Itapemirim": "f3" };
+const DOT = { "Cariacica": "var(--c1)", "Colatina": "var(--c2)", "Cachoeiro de Itapemirim": "var(--c3)" };
+const $ = (id) => document.getElementById(id);
+const sem = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let filtroForum = "";
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function destacar(texto, q) {
+  const span = el("span");
+  if (!q) { span.textContent = texto; return span; }
+  const i = sem(texto).indexOf(q);
+  if (i < 0) { span.textContent = texto; return span; }
+  span.append(document.createTextNode(texto.slice(0, i)), el("mark", null, texto.slice(i, i + q.length)), document.createTextNode(texto.slice(i + q.length)));
+  return span;
+}
+
+function chips() {
+  const box = $("chips"); box.replaceChildren();
+  [["", "Todos", DADOS.length]].concat(FORUNS.map((f) => [f, f, DADOS.filter((d) => d.forum === f).length])).forEach(([v, rot, n]) => {
+    const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", String(filtroForum === v));
+    if (v) { const d = el("span", "dot"); d.style.background = DOT[v]; b.appendChild(d); }
+    b.append(document.createTextNode(rot), el("span", "n", String(n)));
+    b.addEventListener("click", () => { filtroForum = v; chips(); render(); });
+    box.appendChild(b);
+  });
+}
+
+function render() {
+  const q = sem($("q").value.trim());
+  $("limpar").hidden = !q;
+  const lista = DADOS.filter((d) => (!filtroForum || d.forum === filtroForum) && (!q || sem(d.comarca).includes(q) || sem(d.forum).includes(q)));
+  const box = $("lista"); box.replaceChildren();
+  $("info").textContent = lista.length === DADOS.length ? DADOS.length + " comarcas. Toque numa delas para copiar." : lista.length + (lista.length === 1 ? " comarca encontrada." : " comarcas encontradas.") + " Toque para copiar.";
+  if (!lista.length) { box.appendChild(el("div", "vazio", "Nenhuma comarca com esse nome. Confira a escrita ou limpe a busca.")); return; }
+  let letra = "";
+  lista.forEach((d) => {
+    const l = sem(d.comarca)[0].toUpperCase();
+    if (l !== letra && !q) { letra = l; box.appendChild(el("div", "letra", l)); }
+    const b = el("button", "item"); b.type = "button";
+    const nome = el("span", "nome"); nome.appendChild(destacar(d.comarca, q));
+    const linha2 = el("span", "linha2"); linha2.appendChild(document.createTextNode("Audiência no fórum de"));
+    const f = el("span", "forum " + COR[d.forum]); f.appendChild(destacar(d.forum, q));
+    linha2.appendChild(f);
+    b.append(nome, linha2);
+    b.setAttribute("aria-label", d.comarca + ": audiência em " + d.forum + ". Toque para copiar.");
+    b.addEventListener("click", () => copiar("Comarca de " + d.comarca + ": audiência de custódia no Fórum de " + d.forum + "."));
+    box.appendChild(b);
+  });
+}
+
+let toastT = null;
+function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
+function copiar(txt) {
+  const ok = () => toast("Copiado: " + txt);
+  const fallback = () => {
+    const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); let feito = false; try { feito = document.execCommand("copy"); } catch (e) {} ta.remove();
+    feito ? ok() : toast(txt);
+  };
+  try { navigator.clipboard.writeText(txt).then(ok, fallback); } catch (e) { fallback(); }
+}
+
+$("q").addEventListener("input", render);
+$("limpar").addEventListener("click", () => { $("q").value = ""; render(); $("q").focus(); });
+chips(); render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
